@@ -69,7 +69,7 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
       className="group flex w-full items-center gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={handleClick}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (!isEditing && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
           handleClick();
         }
