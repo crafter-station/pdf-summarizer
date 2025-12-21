@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Content, ScaledPosition } from "react-pdf-highlighter";
 import {
   AreaHighlight,
@@ -44,17 +44,19 @@ export function PDFViewer() {
   const clearScrollTarget = usePDFStore((state) => state.clearScrollTarget);
 
   const scrollToRef = useRef<((highlight: any) => void) | null>(null);
+  const [isReady, setIsReady] = useState(false);
 
   // Handle scroll to highlight
+  // Handle scroll to highlight
   useEffect(() => {
-    if (scrollToHighlightId && scrollToRef.current) {
+    if (scrollToHighlightId && isReady && scrollToRef.current) {
       const highlight = highlights.find((h) => h.id === scrollToHighlightId);
       if (highlight) {
         scrollToRef.current(highlight);
         clearScrollTarget();
       }
     }
-  }, [scrollToHighlightId, highlights, clearScrollTarget]);
+  }, [scrollToHighlightId, isReady, highlights, clearScrollTarget]);
 
   const handleSelectionFinished = useCallback(
     (
@@ -109,7 +111,7 @@ export function PDFViewer() {
           key={h.id}
           isScrolledTo={isScrolledTo}
           highlight={highlight}
-          onChange={() => {}}
+          onChange={() => { }}
         />
       );
 
@@ -149,9 +151,10 @@ export function PDFViewer() {
           <PdfHighlighter
             pdfDocument={pdfDocument}
             enableAreaSelection={(event) => event.altKey}
-            onScrollChange={() => {}}
+            onScrollChange={() => { }}
             scrollRef={(scrollTo) => {
               scrollToRef.current = scrollTo;
+              setIsReady(true);
             }}
             onSelectionFinished={(
               position,
@@ -190,9 +193,8 @@ function CategoryButton({ category, isSelected }: CategoryButtonProps) {
     <button
       type="button"
       onClick={() => setSelectedCategory(category.id as CategoryId)}
-      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-        isSelected ? "ring-2 ring-offset-1" : "opacity-60 hover:opacity-100"
-      }`}
+      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${isSelected ? "ring-2 ring-offset-1" : "opacity-60 hover:opacity-100"
+        }`}
       style={{
         backgroundColor: category.bgColor,
         color: category.color,

@@ -62,10 +62,18 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
   }, []);
 
   return (
-    <button
-      type="button"
-      className="group flex w-full items-center gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 cursor-pointer"
+    <div
+      // Using div with role="button" to avoid hydration error (button inside button)
+      role="button"
+      tabIndex={0}
+      className="group flex w-full items-center gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 cursor-pointer overflow-hidden relative"
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
     >
       {/* Category color indicator */}
       <div
@@ -82,7 +90,7 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
             onChange={(e) => setEditValue(e.target.value)}
             onBlur={handleSave}
             onKeyDown={handleKeyDown}
-            className="h-7 text-sm"
+            className="h-7 text-sm w-full"
             autoFocus
             onClick={(e) => e.stopPropagation()}
           />
@@ -96,8 +104,8 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
         </p>
       </div>
 
-      {/* Action buttons */}
-      <div className="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+      {/* Action buttons - Absolute positioned to ensure visibility without layout shift if space is tight */}
+      <div className="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100 bg-background/80 backdrop-blur-sm rounded-md ml-auto pl-1">
         <Button
           variant="ghost"
           size="icon"
@@ -145,6 +153,6 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
           </svg>
         </Button>
       </div>
-    </button>
+    </div>
   );
 }
