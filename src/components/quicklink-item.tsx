@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePDFStore } from "@/stores/pdf-store";
@@ -63,13 +64,12 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
 
   return (
     <div
-      // Using div with role="button" to avoid hydration error (button inside button)
       role="button"
       tabIndex={0}
-      className="group flex w-full items-center gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 cursor-pointer overflow-hidden relative"
+      className="group flex w-full items-center gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={handleClick}
       onKeyDown={(e) => {
-        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+        if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           handleClick();
         }
@@ -90,12 +90,23 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
             onChange={(e) => setEditValue(e.target.value)}
             onBlur={handleSave}
             onKeyDown={handleKeyDown}
-            className="h-7 text-sm w-full"
+            className="h-7 text-sm"
             autoFocus
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          <p className="truncate text-sm font-medium">{highlight.name}</p>
+          <div className="flex items-center gap-2 group/title">
+            <p className="truncate text-sm font-medium">{highlight.name}</p>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-5 w-5 opacity-0 group-hover/title:opacity-100 transition-opacity"
+              onClick={handleEdit}
+              title="Edit name"
+            >
+              <Pencil className="h-3 w-3" />
+            </Button>
+          </div>
         )}
 
         {/* Full text preview */}
@@ -104,31 +115,8 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
         </p>
       </div>
 
-      {/* Action buttons - Absolute positioned to ensure visibility without layout shift if space is tight */}
-      <div className="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100 bg-background/80 backdrop-blur-sm rounded-md ml-auto pl-1">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7"
-          onClick={handleEdit}
-          title="Edit name"
-        >
-          <svg
-            className="h-3.5 w-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <title>Edit</title>
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-            />
-          </svg>
-        </Button>
+      {/* Action buttons */}
+      <div className="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100">
         <Button
           variant="ghost"
           size="icon"
