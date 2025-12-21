@@ -110,7 +110,7 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
         )}
 
         {/* Full text preview */}
-        <p className="truncate text-xs text-muted-foreground mt-0.5">
+        <p className="text-xs text-muted-foreground mt-0.5 break-words">
           {highlight.content.text}
         </p>
       </div>
