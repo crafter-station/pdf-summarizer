@@ -2,20 +2,20 @@ import fs from "node:fs";
 import { client } from "@/lib/openai/client";
 
 export async function pdfToText(pdfPath: string): Promise<string> {
-	// Read PDF file and convert to base64
-	const pdfBuffer = fs.readFileSync(pdfPath);
-	const base64Pdf = pdfBuffer.toString("base64");
+  // Read PDF file and convert to base64
+  const pdfBuffer = fs.readFileSync(pdfPath);
+  const base64Pdf = pdfBuffer.toString("base64");
 
-	// Use OpenAI Responses API for PDF processing
-	const response = await client.responses.create({
-		model: "gpt-5-nano",
-		input: [
-			{
-				role: "user",
-				content: [
-					{
-						type: "input_text",
-						text: `<role>You are an expert PDF text extraction assistant</role>
+  // Use OpenAI Responses API for PDF processing
+  const response = await client.responses.create({
+    model: "gpt-5-nano",
+    input: [
+      {
+        role: "user",
+        content: [
+          {
+            type: "input_text",
+            text: `<role>You are an expert PDF text extraction assistant</role>
 <task>
 Extract all content from this PDF document while preserving the exact order and structure as it appears in the document.
 </task>
@@ -30,28 +30,28 @@ Extract all content from this PDF document while preserving the exact order and 
 <output_format>
 Return the content in the exact order it appears in the PDF, with text content as-is and non-text elements described as [FIGURE: description].
 </output_format>`,
-					},
-					{
-						type: "input_file",
-						filename: "document.pdf",
-						file_data: `data:application/pdf;base64,${base64Pdf}`,
-					},
-				],
-			},
-		],
-	});
+          },
+          {
+            type: "input_file",
+            filename: "document.pdf",
+            file_data: `data:application/pdf;base64,${base64Pdf}`,
+          },
+        ],
+      },
+    ],
+  });
 
-	return response.output
-		.filter((item) => item.type === "message")
-		.map((item) => {
-			return item.content
-				.map((content) => {
-					if (content.type === "output_text") {
-						return content.text;
-					}
-					return "";
-				})
-				.join("\n");
-		})
-		.join("\n");
+  return response.output
+    .filter((item) => item.type === "message")
+    .map((item) => {
+      return item.content
+        .map((content) => {
+          if (content.type === "output_text") {
+            return content.text;
+          }
+          return "";
+        })
+        .join("\n");
+    })
+    .join("\n");
 }

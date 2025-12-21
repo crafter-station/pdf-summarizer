@@ -52,12 +52,12 @@ export function PDFViewer() {
   // Handle scroll to highlight - using DOM-based approach as fallback
   useEffect(() => {
     if (!scrollToHighlightId) return;
-    
+
     console.log("[PDFViewer] Scroll requested for:", scrollToHighlightId);
-    
+
     const attemptScroll = (retryCount = 0) => {
       console.log(`[PDFViewer] Attempt scroll #${retryCount + 1}`);
-      
+
       // First try: use the library's scrollTo if available
       if (scrollToRef.current) {
         const highlight = highlights.find((h) => h.id === scrollToHighlightId);
@@ -68,35 +68,45 @@ export function PDFViewer() {
           return;
         }
       }
-      
+
       // Fallback: scroll to the highlight element in the DOM
-      const highlightElement = document.querySelector(`[data-highlight-id="${scrollToHighlightId}"]`);
-      console.log("[PDFViewer] Looking for element with data-highlight-id:", scrollToHighlightId);
+      const highlightElement = document.querySelector(
+        `[data-highlight-id="${scrollToHighlightId}"]`,
+      );
+      console.log(
+        "[PDFViewer] Looking for element with data-highlight-id:",
+        scrollToHighlightId,
+      );
       console.log("[PDFViewer] Found element:", highlightElement);
-      
+
       if (highlightElement) {
         console.log("[PDFViewer] Scrolling to element via DOM");
-        highlightElement.scrollIntoView({ behavior: "smooth", block: "center" });
-        
+        highlightElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+
         // Add a brief highlight effect
         highlightElement.classList.add("highlight-flash");
         setTimeout(() => {
           highlightElement.classList.remove("highlight-flash");
         }, 1000);
-        
+
         clearScrollTarget();
         return;
       }
-      
+
       // Retry if element not found yet (might still be rendering)
       if (retryCount < 20) {
         setTimeout(() => attemptScroll(retryCount + 1), 100);
       } else {
-        console.log("[PDFViewer] Could not find highlight element after retries");
+        console.log(
+          "[PDFViewer] Could not find highlight element after retries",
+        );
         clearScrollTarget();
       }
     };
-    
+
     // Small delay to ensure DOM is ready
     setTimeout(() => attemptScroll(), 50);
   }, [scrollToHighlightId, highlights, clearScrollTarget]);
@@ -107,7 +117,7 @@ export function PDFViewer() {
       const category = getCategoryById(h.categoryId);
       const wrapper = document.querySelector(`[data-highlight-id="${h.id}"]`);
       if (wrapper) {
-        const parts = wrapper.querySelectorAll('.Highlight__part');
+        const parts = wrapper.querySelectorAll(".Highlight__part");
         parts.forEach((part) => {
           (part as HTMLElement).style.backgroundColor = category.bgColor;
         });
@@ -123,11 +133,14 @@ export function PDFViewer() {
     ) => {
       // Use ref to get the latest selectedCategory value
       const currentCategory = selectedCategoryRef.current;
-      
-      console.log("[PDFViewer] Creating highlight with position:", JSON.stringify(position, null, 2));
+
+      console.log(
+        "[PDFViewer] Creating highlight with position:",
+        JSON.stringify(position, null, 2),
+      );
       console.log("[PDFViewer] Position pageNumber:", position.pageNumber);
       console.log("[PDFViewer] Position boundingRect:", position.boundingRect);
-      
+
       const newHighlight: Omit<Highlight, "name" | "createdAt"> = {
         id: generateId(),
         position,
@@ -175,7 +188,7 @@ export function PDFViewer() {
           key={h.id}
           isScrolledTo={isScrolledTo}
           highlight={highlight}
-          onChange={() => { }}
+          onChange={() => {}}
         />
       );
 
@@ -217,9 +230,12 @@ export function PDFViewer() {
           <PdfHighlighter
             pdfDocument={pdfDocument}
             enableAreaSelection={(event) => event.altKey}
-            onScrollChange={() => { }}
+            onScrollChange={() => {}}
             scrollRef={(scrollTo) => {
-              console.log("[PDFViewer] scrollRef callback - scrollTo function received:", typeof scrollTo);
+              console.log(
+                "[PDFViewer] scrollRef callback - scrollTo function received:",
+                typeof scrollTo,
+              );
               scrollToRef.current = scrollTo;
             }}
             onSelectionFinished={(
@@ -239,13 +255,15 @@ export function PDFViewer() {
 
       {/* Highlight color styles - each highlight has its own color based on category */}
       <style>{`
-        ${highlights.map((h) => {
-          const category = getCategoryById(h.categoryId);
-          return `
+        ${highlights
+          .map((h) => {
+            const category = getCategoryById(h.categoryId);
+            return `
           [data-highlight-id="${h.id}"] .Highlight__part {
             background-color: ${category.bgColor} !important;
           }`;
-        }).join("")}
+          })
+          .join("")}
         
         /* Flash animation for scroll-to highlight */
         @keyframes highlight-flash {
@@ -272,8 +290,9 @@ function CategoryButton({ category, isSelected }: CategoryButtonProps) {
     <button
       type="button"
       onClick={() => setSelectedCategory(category.id as CategoryId)}
-      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${isSelected ? "ring-2 ring-offset-1" : "opacity-60 hover:opacity-100"
-        }`}
+      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
+        isSelected ? "ring-2 ring-offset-1" : "opacity-60 hover:opacity-100"
+      }`}
       style={{
         backgroundColor: category.bgColor,
         color: category.color,

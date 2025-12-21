@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import { Pencil } from "lucide-react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePDFStore } from "@/stores/pdf-store";
@@ -24,7 +24,10 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
 
   const handleClick = useCallback(() => {
     if (!isEditing) {
-      console.log("[QuicklinkItem] Clicked, scrolling to highlight:", highlight.id);
+      console.log(
+        "[QuicklinkItem] Clicked, scrolling to highlight:",
+        highlight.id,
+      );
       console.log("[QuicklinkItem] Highlight data:", highlight);
       scrollToHighlight(highlight.id);
     }

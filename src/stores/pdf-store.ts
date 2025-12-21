@@ -19,6 +19,15 @@ interface PDFState {
   // Scroll target for navigation
   scrollToHighlightId: string | null;
 
+  // PDF text content (persisted) - extracted in background on upload
+  pdfText: string | null;
+  pdfTextLoading: boolean;
+  pdfTextError: string | null;
+
+  // Summary (persisted)
+  summary: string | null;
+  summaryLoading: boolean;
+
   // Actions
   setPdf: (url: string, name: string) => void;
   clearPdf: () => void;
@@ -30,6 +39,17 @@ interface PDFState {
   clearScrollTarget: () => void;
   clearAllHighlights: () => void;
   clearAll: () => void;
+
+  // PDF text extraction actions
+  setPdfText: (text: string) => void;
+  setPdfTextLoading: (loading: boolean) => void;
+  setPdfTextError: (error: string | null) => void;
+
+  // Summary actions
+  setSummary: (summary: string) => void;
+  appendToSummary: (chunk: string) => void;
+  setSummaryLoading: (loading: boolean) => void;
+  clearSummary: () => void;
 }
 
 export const usePDFStore = create<PDFState>()(
@@ -40,6 +60,11 @@ export const usePDFStore = create<PDFState>()(
       highlights: [],
       selectedCategory: "concepts",
       scrollToHighlightId: null,
+      pdfText: null,
+      pdfTextLoading: false,
+      pdfTextError: null,
+      summary: null,
+      summaryLoading: false,
 
       setPdf: (url, name) => set({ pdfUrl: url, pdfName: name }),
 
@@ -48,7 +73,16 @@ export const usePDFStore = create<PDFState>()(
         if (currentUrl) {
           URL.revokeObjectURL(currentUrl);
         }
-        set({ pdfUrl: null, pdfName: null, highlights: [] });
+        set({
+          pdfUrl: null,
+          pdfName: null,
+          highlights: [],
+          pdfText: null,
+          pdfTextLoading: false,
+          pdfTextError: null,
+          summary: null,
+          summaryLoading: false,
+        });
       },
 
       addHighlight: (highlight) => {
@@ -98,14 +132,35 @@ export const usePDFStore = create<PDFState>()(
           pdfName: null,
           highlights: [],
           scrollToHighlightId: null,
+          pdfText: null,
+          pdfTextLoading: false,
+          pdfTextError: null,
+          summary: null,
+          summaryLoading: false,
         });
       },
+
+      // PDF text extraction actions
+      setPdfText: (text) =>
+        set({ pdfText: text, pdfTextLoading: false, pdfTextError: null }),
+      setPdfTextLoading: (loading) => set({ pdfTextLoading: loading }),
+      setPdfTextError: (error) =>
+        set({ pdfTextError: error, pdfTextLoading: false }),
+
+      // Summary actions
+      setSummary: (summary) => set({ summary, summaryLoading: false }),
+      appendToSummary: (chunk) =>
+        set((state) => ({ summary: (state.summary || "") + chunk })),
+      setSummaryLoading: (loading) => set({ summaryLoading: loading }),
+      clearSummary: () => set({ summary: null, summaryLoading: false }),
     }),
     {
       name: "pdf-summarizer-storage",
       partialize: (state) => ({
         highlights: state.highlights,
         selectedCategory: state.selectedCategory,
+        pdfText: state.pdfText,
+        summary: state.summary,
       }),
     },
   ),
