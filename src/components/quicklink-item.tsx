@@ -66,7 +66,7 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
       // Using div with role="button" to avoid hydration error (button inside button)
       role="button"
       tabIndex={0}
-      className="group flex w-full items-center gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 cursor-pointer overflow-hidden relative"
+      className="group relative flex w-full max-w-full min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
       onClick={handleClick}
       onKeyDown={(e) => {
         if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
