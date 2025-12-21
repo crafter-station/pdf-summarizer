@@ -70,18 +70,64 @@ export function PDFViewer() {
       }
       
       // Fallback: scroll to the highlight element in the DOM
-      const highlightElement = document.querySelector(`[data-highlight-id="${scrollToHighlightId}"]`);
+      const highlightWrapper = document.querySelector(`[data-highlight-id="${scrollToHighlightId}"]`);
       console.log("[PDFViewer] Looking for element with data-highlight-id:", scrollToHighlightId);
-      console.log("[PDFViewer] Found element:", highlightElement);
+      console.log("[PDFViewer] Found wrapper:", highlightWrapper);
       
-      if (highlightElement) {
+      if (highlightWrapper) {
         console.log("[PDFViewer] Scrolling to element via DOM");
-        highlightElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        
+        // Get the actual visual highlight element (the colored part)
+        const highlightPart = highlightWrapper.querySelector('.Highlight__part') as HTMLElement;
+        const targetElement = highlightPart || highlightWrapper;
+        
+        console.log("[PDFViewer] Target element for scroll:", targetElement);
+        
+        // Find the PDF viewer's scrollable container
+        const pdfContainer = document.querySelector('.PdfHighlighter') as HTMLElement;
+        
+        if (pdfContainer) {
+          // Get the actual highlight visual position
+          const targetRect = targetElement.getBoundingClientRect();
+          const containerRect = pdfContainer.getBoundingClientRect();
+          
+          console.log("[PDFViewer] Target rect:", { top: targetRect.top, height: targetRect.height });
+          console.log("[PDFViewer] Container rect:", { top: containerRect.top, height: containerRect.height });
+          
+          // Calculate where highlight is relative to container's scroll position
+          const highlightTopInContainer = targetRect.top - containerRect.top + pdfContainer.scrollTop;
+          
+          // Calculate scroll position that would center the highlight
+          const containerHeight = pdfContainer.clientHeight;
+          const highlightHeight = targetRect.height;
+          const targetScroll = highlightTopInContainer - (containerHeight / 2) + (highlightHeight / 2);
+          
+          // Clamp to valid scroll bounds (respects document start/end)
+          const maxScroll = pdfContainer.scrollHeight - containerHeight;
+          const clampedScroll = Math.max(0, Math.min(targetScroll, maxScroll));
+          
+          console.log("[PDFViewer] Calculated scroll:", { 
+            highlightTopInContainer,
+            containerHeight,
+            highlightHeight,
+            targetScroll, 
+            clampedScroll, 
+            maxScroll 
+          });
+          
+          pdfContainer.scrollTo({
+            top: clampedScroll,
+            behavior: "smooth"
+          });
+        } else {
+          // Fallback to scrollIntoView if container not found
+          targetElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         
         // Add a brief highlight effect
-        highlightElement.classList.add("highlight-flash");
+        highlightWrapper.classList.add("highlight-flash");
         setTimeout(() => {
-          highlightElement.classList.remove("highlight-flash");
+          highlightWrapper.classList.remove("highlight-flash");
         }, 1000);
         
         clearScrollTarget();
