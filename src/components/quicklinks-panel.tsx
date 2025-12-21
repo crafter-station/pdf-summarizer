@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { QuicklinkItem } from "@/components/quicklink-item";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePDFStore } from "@/stores/pdf-store";
 import { CATEGORIES } from "@/types/highlight";
@@ -9,6 +10,7 @@ import { CATEGORIES } from "@/types/highlight";
 export function QuicklinksPanel() {
   const highlights = usePDFStore((state) => state.highlights);
   const pdfName = usePDFStore((state) => state.pdfName);
+  const clearAllHighlights = usePDFStore((state) => state.clearAllHighlights);
 
   // Group highlights by category
   const groupedHighlights = useMemo(() => {
@@ -58,7 +60,19 @@ export function QuicklinksPanel() {
     <div className="flex h-full flex-col">
       {/* Header */}
       <div className="shrink-0 border-b p-4">
-        <h2 className="font-semibold">Quicklinks</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">Quicklinks</h2>
+          {highlights.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs text-muted-foreground hover:text-destructive"
+              onClick={clearAllHighlights}
+            >
+              Clear all
+            </Button>
+          )}
+        </div>
         <p className="mt-1 text-xs text-muted-foreground truncate">{pdfName}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           {highlights.length} highlight{highlights.length !== 1 ? "s" : ""}

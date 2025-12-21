@@ -28,6 +28,7 @@ interface PDFState {
   setSelectedCategory: (category: CategoryId) => void;
   scrollToHighlight: (id: string) => void;
   clearScrollTarget: () => void;
+  clearAllHighlights: () => void;
   clearAll: () => void;
 }
 
@@ -83,6 +84,9 @@ export const usePDFStore = create<PDFState>()(
       scrollToHighlight: (id) => set({ scrollToHighlightId: id }),
 
       clearScrollTarget: () => set({ scrollToHighlightId: null }),
+
+      clearAllHighlights: () =>
+        set({ highlights: [], scrollToHighlightId: null }),
 
       clearAll: () => {
         const currentUrl = get().pdfUrl;
