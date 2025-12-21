@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Content, ScaledPosition } from "react-pdf-highlighter";
 import {
   AreaHighlight,
@@ -46,7 +46,10 @@ export function PDFViewer() {
   const scrollToRef = useRef<((highlight: any) => void) | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-  // Handle scroll to highlight
+  // Use ref to always have the latest selectedCategory (avoids stale closure issues)
+  const selectedCategoryRef = useRef(selectedCategory);
+  selectedCategoryRef.current = selectedCategory;
+
   // Handle scroll to highlight
   useEffect(() => {
     if (scrollToHighlightId && isReady && scrollToRef.current) {
@@ -58,24 +61,41 @@ export function PDFViewer() {
     }
   }, [scrollToHighlightId, isReady, highlights, clearScrollTarget]);
 
+  // Apply highlight colors directly to DOM elements (fallback for CSS selector issues)
+  useLayoutEffect(() => {
+    for (const h of highlights) {
+      const category = getCategoryById(h.categoryId);
+      const wrapper = document.querySelector(`[data-highlight-id="${h.id}"]`);
+      if (wrapper) {
+        const parts = wrapper.querySelectorAll('.Highlight__part');
+        parts.forEach((part) => {
+          (part as HTMLElement).style.backgroundColor = category.bgColor;
+        });
+      }
+    }
+  }, [highlights]);
+
   const handleSelectionFinished = useCallback(
     (
       position: ScaledPosition,
       content: Content,
       hideTipAndSelection: () => void,
     ) => {
+      // Use ref to get the latest selectedCategory value
+      const currentCategory = selectedCategoryRef.current;
+      
       const newHighlight: Omit<Highlight, "name" | "createdAt"> = {
         id: generateId(),
         position,
         content,
         comment: { text: "", emoji: "" },
-        categoryId: selectedCategory,
+        categoryId: currentCategory,
       };
 
       addHighlight(newHighlight);
       hideTipAndSelection();
     },
-    [addHighlight, selectedCategory],
+    [addHighlight],
   );
 
   const highlightTransform = useCallback(
@@ -118,6 +138,8 @@ export function PDFViewer() {
       return (
         <div
           key={h.id}
+          data-highlight-id={h.id}
+          data-category-id={h.categoryId}
           style={
             { "--highlight-color": category.bgColor } as React.CSSProperties
           }
@@ -171,11 +193,15 @@ export function PDFViewer() {
         )}
       </PdfLoader>
 
-      {/* Highlight color styles */}
+      {/* Highlight color styles - each highlight has its own color based on category */}
       <style>{`
-        .Highlight__part {
-          background-color: ${getCategoryById(selectedCategory).bgColor} !important;
-        }
+        ${highlights.map((h) => {
+          const category = getCategoryById(h.categoryId);
+          return `
+          [data-highlight-id="${h.id}"] .Highlight__part {
+            background-color: ${category.bgColor} !important;
+          }`;
+        }).join("")}
       `}</style>
     </div>
   );
