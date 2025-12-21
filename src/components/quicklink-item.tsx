@@ -24,9 +24,11 @@ export function QuicklinkItem({ highlight }: QuicklinkItemProps) {
 
   const handleClick = useCallback(() => {
     if (!isEditing) {
+      console.log("[QuicklinkItem] Clicked, scrolling to highlight:", highlight.id);
+      console.log("[QuicklinkItem] Highlight data:", highlight);
       scrollToHighlight(highlight.id);
     }
-  }, [isEditing, scrollToHighlight, highlight.id]);
+  }, [isEditing, scrollToHighlight, highlight.id, highlight]);
 
   const handleSave = useCallback(() => {
     if (editValue.trim()) {
