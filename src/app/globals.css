@@ -144,18 +144,26 @@
 /* Highlight colors by category */
 .Highlight__part {
   transition: background-color 0.2s ease;
+  outline: none !important;
 }
 
-.Highlight--scrolledTo .Highlight__part {
-  animation: pulse 0.5s ease-in-out;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
+/* Attention animation when scrolling to a highlight */
+@keyframes highlight-attention-pulse {
+  0%, 100% {
     opacity: 1;
   }
-  50% {
-    opacity: 0.5;
+  25% {
+    opacity: 0.3;
   }
+  50% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.3;
+  }
+}
+
+.highlight-attention .Highlight__part {
+  animation: highlight-attention-pulse 1s ease-in-out;
+  outline: none !important;
 }
