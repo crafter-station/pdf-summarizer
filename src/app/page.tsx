@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <div className="flex h-screen w-screen">
       {/* Left side - PDF Viewer */}
-      <div className="flex-1 h-full overflow-hidden">
+      <div className="w-[60%] h-full overflow-hidden">
         {pdfUrl ? (
           <PDFViewer />
         ) : (
@@ -22,7 +22,7 @@ export default function Home() {
       </div>
 
       {/* Right side - Quicklinks Panel */}
-      <div className="w-80 shrink-0 border-l bg-card h-full overflow-hidden">
+      <div className="w-[40%] shrink-0 border-l bg-card h-full overflow-hidden">
         <QuicklinksPanel />
       </div>
     </div>
